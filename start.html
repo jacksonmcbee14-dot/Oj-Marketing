@@ -1,0 +1,873 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Let's Build Your Website | OJ Marketing</title>
+  <meta name="description" content="Tell us about your business so we can build your new website. About 10 minutes, one question at a time.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="assets/favicon-48.png?v=3" sizes="48x48" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=3">
+  <meta name="theme-color" content="#FF4A1C">
+  <link rel="preload" href="assets/fonts/Fredoka-Bold.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="assets/fonts/Outfit-Var.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=11">
+  <style>
+    /* ---------- Website intake (start.html) ---------- */
+    body.intake-page { background: var(--grad-hero); min-height: 100vh; min-height: 100dvh; }
+    .ix-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; max-width: 1120px; margin: 0 auto; }
+    .ix-top .brand { color: var(--ink); }
+    .ix-top .brand img { width: 44px; height: 44px; }
+    .ix-save { font-size: .85rem; font-weight: 600; color: var(--ink); opacity: .75; }
+
+    .ix { max-width: 1120px; margin: 0 auto; padding: 8px 20px 60px; display: grid; grid-template-columns: 220px 1fr; gap: 40px; align-items: start; }
+    .ix-side { position: sticky; top: 24px; text-align: center; color: var(--ink); }
+    .ix-cup { width: 170px; height: auto; display: block; margin: 0 auto; }
+    .ix-pct { font-family: var(--display); font-weight: 700; font-size: 1.6rem; margin-top: 6px; }
+    .ix-cupnote { font-size: .92rem; font-weight: 600; opacity: .85; margin: 2px 0 0; }
+    .ix-chapters { list-style: none; padding: 0; margin: 22px 0 0; text-align: left; font-size: .9rem; font-weight: 600; }
+    .ix-chapters li { padding: 5px 0 5px 22px; position: relative; opacity: .55; }
+    .ix-chapters li::before { content: ""; position: absolute; left: 0; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; border: 2px solid var(--ink); background: transparent; }
+    .ix-chapters li.is-done { opacity: .9; }
+    .ix-chapters li.is-done::before { background: var(--accent); }
+    .ix-chapters li.is-now { opacity: 1; }
+    .ix-chapters li.is-now::before { background: var(--paper); box-shadow: 0 0 0 3px rgba(91,227,59,.6); }
+
+    main.ix-card { margin-top: 0; }
+    main.ix-card > :first-child { border-top: 0; }
+    .ix-card { background: var(--paper); border: 2px solid var(--ink); border-radius: 22px; box-shadow: 8px 8px 0 var(--ink); padding: 40px 44px 32px; min-height: 420px; position: relative; }
+    .ix-step { display: none; animation: ixIn .35s ease both; }
+    .ix-step.is-active { display: block; }
+    .ix-step.is-back { animation-name: ixInBack; }
+    @keyframes ixIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    @keyframes ixInBack { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .ix-step { animation: none; } }
+
+    .ix-kicker { display: inline-block; font-weight: 700; font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--accent-dark); margin-bottom: 10px; }
+    .ix-q { font-family: var(--display); font-weight: 600; text-transform: none; font-size: clamp(1.7rem, 3.6vw, 2.4rem); line-height: 1.1; margin: 0 0 8px; letter-spacing: 0; }
+    .ix-sub { color: var(--muted); margin: 0 0 24px; max-width: 56ch; }
+    .ix-field { margin: 0 0 20px; }
+    .ix-field > label, .ix-legend { display: block; font-weight: 700; margin: 0 0 7px; font-size: 1rem; }
+    .ix-opt { font-weight: 500; color: var(--muted); font-size: .88rem; }
+    .ix-hint { display: block; font-size: .86rem; color: var(--muted); margin: -3px 0 8px; }
+    .ix input[type=text], .ix input[type=email], .ix input[type=tel], .ix input[type=url], .ix input[type=date], .ix textarea, .ix select {
+      width: 100%; font: inherit; font-size: 1.05rem; color: var(--ink); background: var(--white);
+      border: 2px solid var(--ink); border-radius: 14px; padding: 13px 15px; transition: box-shadow .15s ease;
+    }
+    .ix textarea { min-height: 110px; resize: vertical; line-height: 1.5; }
+    .ix input:focus, .ix textarea:focus, .ix select:focus { outline: none; box-shadow: 0 0 0 4px rgba(255,74,28,.28); }
+    .ix .is-invalid { box-shadow: 0 0 0 4px rgba(255,63,200,.35) !important; }
+    .ix-err { display: none; color: #B0127E; font-weight: 700; font-size: .9rem; margin: 6px 0 0; }
+    .ix-err.is-on { display: block; }
+    .ix-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+    /* chips (checkbox/radio pills) */
+    .ix-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+    .ix-chip { position: relative; }
+    .ix-chip input { position: absolute; opacity: 0; pointer-events: none; }
+    .ix-chip span { display: inline-block; padding: 10px 16px; border: 2px solid var(--ink); border-radius: 999px; background: var(--white); font-weight: 600; cursor: pointer; user-select: none; transition: transform .1s ease, background .15s ease, box-shadow .1s ease; }
+    .ix-chip span:hover { transform: translate(-1px,-1px); box-shadow: 3px 3px 0 var(--ink); }
+    .ix-chip input:checked + span { background: var(--accent); box-shadow: 3px 3px 0 var(--ink); }
+    .ix-chip input:focus-visible + span { outline: 3px solid var(--orange); outline-offset: 2px; }
+
+    /* big choice cards */
+    .ix-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+    .ix-cardopt { position: relative; display: block; }
+    .ix-cardopt input { position: absolute; opacity: 0; pointer-events: none; }
+    .ix-cardopt > span { display: block; height: 100%; padding: 16px 16px 14px; border: 2px solid var(--ink); border-radius: 16px; background: var(--white); cursor: pointer; transition: transform .1s ease, box-shadow .1s ease, background .15s ease; }
+    .ix-cardopt > span:hover { transform: translate(-2px,-2px); box-shadow: 4px 4px 0 var(--ink); }
+    .ix-cardopt b { display: block; font-family: var(--display); font-weight: 600; font-size: 1.15rem; margin-bottom: 3px; }
+    .ix-cardopt small { display: block; color: var(--muted); font-size: .9rem; line-height: 1.4; }
+    .ix-cardopt input:checked + span { background: #EFFFE9; box-shadow: 4px 4px 0 var(--ink); border-color: var(--ink); outline: 3px solid var(--accent); outline-offset: -5px; }
+    .ix-cardopt input:focus-visible + span { outline: 3px solid var(--orange); outline-offset: 2px; }
+
+    /* service rows */
+    .ix-svc { display: grid; grid-template-columns: 1.3fr .8fr 2fr 40px; gap: 8px; margin-bottom: 8px; align-items: center; }
+    .ix-svc input { padding: 11px 12px !important; font-size: .98rem !important; }
+    .ix-svc-head { display: grid; grid-template-columns: 1.3fr .8fr 2fr 40px; gap: 8px; font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+    .ix-x { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--ink); background: var(--paper); font-weight: 700; cursor: pointer; font-size: 1.1rem; line-height: 1; }
+    .ix-add { background: none; border: 2px dashed var(--ink); border-radius: 999px; padding: 9px 16px; font: inherit; font-weight: 700; cursor: pointer; margin-top: 4px; }
+    .ix-add:hover { background: var(--white); }
+
+    /* color swatches */
+    .ix-swatches { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+    .ix-sw { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .ix-sw input[type=color] { -webkit-appearance: none; appearance: none; width: 64px; height: 64px; border: 2px solid var(--ink); border-radius: 50%; padding: 0; cursor: pointer; background: none; box-shadow: 3px 3px 0 var(--ink); }
+    .ix-sw input[type=color]::-webkit-color-swatch-wrapper { padding: 0; }
+    .ix-sw input[type=color]::-webkit-color-swatch { border: 0; border-radius: 50%; }
+    .ix-sw input[type=color]::-moz-color-swatch { border: 0; border-radius: 50%; }
+    .ix-sw input[type=text] { width: 92px !important; padding: 6px 8px !important; font-size: .85rem !important; text-align: center; border-radius: 10px !important; text-transform: uppercase; }
+    .ix-sw:not([data-touched]) input { opacity: .45; }
+    .ix-sw:not([data-touched]) input[type=color] { box-shadow: none; border-style: dashed; }
+    .ix-sw .ix-x { width: 28px; height: 28px; font-size: .85rem; }
+
+    /* nav */
+    .ix-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 28px; padding-top: 20px; border-top: 2px dashed var(--line); }
+    .ix-back { background: none; border: 0; font: inherit; font-weight: 700; color: var(--ink); cursor: pointer; padding: 10px 4px; }
+    .ix-back[hidden] { display: inline-block; visibility: hidden; }
+    .ix-enter { font-size: .82rem; color: var(--muted); margin-right: auto; margin-left: 14px; }
+    .ix-enter kbd { font: inherit; font-weight: 700; border: 1.5px solid var(--muted); border-radius: 6px; padding: 1px 6px; }
+    @media (hover: none) { .ix-enter { display: none; } }
+
+    /* welcome + finish */
+    .ix-big { font-family: var(--display); font-weight: 700; font-size: clamp(2.3rem, 6vw, 3.6rem); line-height: 1; margin: 0 0 14px; text-transform: uppercase; }
+    .ix-promises { list-style: none; padding: 0; margin: 0 0 26px; display: grid; gap: 10px; }
+    .ix-promises li { padding-left: 32px; position: relative; font-weight: 600; }
+    .ix-promises li::before { content: ""; position: absolute; left: 0; top: 2px; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); border: 2px solid var(--ink); }
+    .ix-cheer { display: inline-block; background: var(--accent); border: 2px solid var(--ink); border-radius: 999px; padding: 4px 12px; font-weight: 700; font-size: .85rem; margin-bottom: 14px; }
+    .ix-review { max-height: 46vh; overflow: auto; border: 2px solid var(--ink); border-radius: 14px; background: var(--white); padding: 4px 16px; }
+    .ix-review dl { margin: 0; }
+    .ix-review div { padding: 10px 0; border-bottom: 1px solid var(--line); }
+    .ix-review div:last-child { border-bottom: 0; }
+    .ix-review dt { font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-dark); }
+    .ix-review dd { margin: 2px 0 0; white-space: pre-wrap; }
+    .ix-review .ix-edit { font-size: .82rem; font-weight: 700; margin-left: 8px; color: var(--ink); }
+    .ix-confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 50; }
+    .ix-confetti i { position: absolute; top: -20px; width: 10px; height: 16px; border: 1.5px solid var(--ink); border-radius: 3px; animation: ixFall linear forwards; }
+    @keyframes ixFall { to { transform: translateY(110vh) rotate(720deg); } }
+
+    @media (max-width: 860px) {
+      .ix { grid-template-columns: 1fr; gap: 14px; padding-top: 0; }
+      .ix-side { position: static; display: flex; align-items: center; gap: 14px; text-align: left; }
+      .ix-cup { width: 64px; margin: 0; }
+      .ix-pct { font-size: 1.25rem; margin: 0; }
+      .ix-cupnote { font-size: .85rem; }
+      .ix-chapters { display: none; }
+      .ix-card { padding: 26px 20px 22px; box-shadow: 5px 5px 0 var(--ink); border-radius: 18px; min-height: 0; }
+      .ix-row { grid-template-columns: 1fr; gap: 0; }
+      .ix-svc, .ix-svc-head { grid-template-columns: 1fr 1fr 40px; }
+      .ix-svc .ix-svc-desc { grid-column: 1 / 3; grid-row: 2; }
+      .ix-svc .ix-x { grid-column: 3; grid-row: 1; }
+      .ix-svc { padding-bottom: 10px; border-bottom: 1px dashed var(--line); margin-bottom: 10px; }
+      .ix-svc-head span:nth-child(3) { display: none; }
+    }
+  </style>
+</head>
+<body class="intake-page">
+
+<div class="ix-top">
+  <a class="brand" href="./" aria-label="OJ Marketing home">
+    <img src="assets/logo-104.webp?v=4" alt="OJ Marketing logo" width="44" height="44">
+    <span>OJ Marketing</span>
+  </a>
+  <span class="ix-save" id="ixSave" aria-live="polite"></span>
+</div>
+
+<div class="ix">
+  <aside class="ix-side" aria-label="Progress">
+    <svg class="ix-cup" viewBox="0 0 120 140" role="img" aria-labelledby="cupTitle">
+      <title id="cupTitle">Your cup fills up as you go</title>
+      <defs>
+        <clipPath id="cupClip"><path d="M18 30 L102 30 L92 124 Q91 132 83 132 L37 132 Q29 132 28 124 Z"/></clipPath>
+        <linearGradient id="juice" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#FF4A1C"/><stop offset="1" stop-color="#FF3FC8"/>
+        </linearGradient>
+      </defs>
+      <g clip-path="url(#cupClip)">
+        <rect x="0" y="0" width="120" height="140" fill="#FFF4EC"/>
+        <g id="cupFill" style="transition: transform .7s cubic-bezier(.3,1.4,.5,1)">
+          <path d="M-20 0 Q0 -6 20 0 T60 0 T100 0 T140 0 L140 140 L-20 140 Z" fill="url(#juice)">
+            <animateTransform attributeName="transform" type="translate" from="0 0" to="-40 0" dur="3s" repeatCount="indefinite"/>
+          </path>
+        </g>
+      </g>
+      <path d="M18 30 L102 30 L92 124 Q91 132 83 132 L37 132 Q29 132 28 124 Z" fill="none" stroke="#2B0D07" stroke-width="4" stroke-linejoin="round"/>
+      <rect x="12" y="22" width="96" height="10" rx="5" fill="#FFF4EC" stroke="#2B0D07" stroke-width="4"/>
+      <path d="M74 22 L86 2" stroke="#2B0D07" stroke-width="5" stroke-linecap="round"/>
+      <path d="M86 2 L86 2" stroke="#5BE33B" stroke-width="0"/>
+      <ellipse cx="95" cy="12" rx="9" ry="5" transform="rotate(-35 95 12)" fill="#5BE33B" stroke="#2B0D07" stroke-width="3"/>
+    </svg>
+    <div>
+      <div class="ix-pct" id="ixPct">0%</div>
+      <p class="ix-cupnote" id="ixNote">Let's fill this cup.</p>
+    </div>
+    <ol class="ix-chapters" id="ixChapters"></ol>
+  </aside>
+
+  <main class="ix-card">
+    <form id="ixForm" action="https://formsubmit.co/ojmarketingoffice@gmail.com" method="POST" novalidate>
+      <input type="hidden" name="_subject" id="ixSubject" value="New website intake - OJ Marketing">
+      <input type="hidden" name="_template" value="table">
+      <input type="hidden" name="_captcha" value="false">
+      <input type="hidden" name="_next" value="https://theojmedia.com/start.html?done=1">
+      <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+      <!-- 0 WELCOME -->
+      <section class="ix-step" data-chapter="Hello">
+        <span class="ix-kicker">Website intake</span>
+        <h1 class="ix-big">Let's build your website.</h1>
+        <p class="ix-sub" style="font-size:1.12rem">A few questions about your business, one screen at a time. Answer what you know. "Not sure" is a perfectly good answer, and we'll figure the rest out together.</p>
+        <ul class="ix-promises">
+          <li>About 10 minutes</li>
+          <li>Your answers save on this device, so you can leave and come back</li>
+          <li>You'll review everything before you send it</li>
+        </ul>
+      </section>
+
+      <!-- 1 YOU -->
+      <section class="ix-step" data-chapter="You">
+        <span class="ix-kicker">First things first</span>
+        <h2 class="ix-q">Hi! Who are we talking to?</h2>
+        <p class="ix-sub">So we know who to thank (and who to call with questions).</p>
+        <div class="ix-field"><label for="f_name">Your name</label><input id="f_name" type="text" name="Contact name" autocomplete="name" required></div>
+        <div class="ix-row">
+          <div class="ix-field"><label for="f_email">Your email</label><input id="f_email" type="email" name="email" autocomplete="email" required></div>
+          <div class="ix-field"><label for="f_cphone">Your phone <span class="ix-opt">(optional)</span></label><input id="f_cphone" type="tel" name="Contact phone" autocomplete="tel"></div>
+        </div>
+      </section>
+
+      <!-- 2 BUSINESS -->
+      <section class="ix-step" data-chapter="Your business">
+        <span class="ix-kicker">The business</span>
+        <h2 class="ix-q">What's the business called?</h2>
+        <p class="ix-sub">Exactly the way you want it on the website.</p>
+        <div class="ix-field"><label for="f_biz">Business name</label><input id="f_biz" type="text" name="Business name" autocomplete="organization" required></div>
+        <div class="ix-field"><label for="f_legal">Legal name <span class="ix-opt">(only if it's different)</span></label><input id="f_legal" type="text" name="Legal name" placeholder="e.g. Smith Holdings LLC"></div>
+        <div class="ix-field">
+          <span class="ix-legend">What kind of business is it?</span>
+          <div class="ix-chips" data-required="radio" data-name="Industry">
+            <label class="ix-chip"><input type="radio" name="Industry" value="Restaurant / cafe"><span>Restaurant / café</span></label>
+            <label class="ix-chip"><input type="radio" name="Industry" value="Dental / medical / chiropractic"><span>Dental / medical</span></label>
+            <label class="ix-chip"><input type="radio" name="Industry" value="Home services"><span>Home services</span></label>
+            <label class="ix-chip"><input type="radio" name="Industry" value="Real estate"><span>Real estate</span></label>
+            <label class="ix-chip"><input type="radio" name="Industry" value="Legal"><span>Legal</span></label>
+            <label class="ix-chip"><input type="radio" name="Industry" value="Salon / spa / fitness"><span>Salon / spa / fitness</span></label>
+            <label class="ix-chip"><input type="radio" name="Industry" value="Auto"><span>Auto</span></label>
+            <label class="ix-chip"><input type="radio" name="Industry" value="Retail / e-commerce"><span>Retail / online store</span></label>
+            <label class="ix-chip"><input type="radio" name="Industry" value="Staffing / recruiting"><span>Staffing / recruiting</span></label>
+            <label class="ix-chip"><input type="radio" name="Industry" value="Professional services / B2B"><span>Professional / B2B</span></label>
+            <label class="ix-chip"><input type="radio" name="Industry" value="Other"><span>Something else</span></label>
+          </div>
+          <p class="ix-err">Pick one (or "Something else").</p>
+        </div>
+        <div class="ix-field" data-show-if="Industry=Other"><label for="f_ind_other">Tell us what you do</label><input id="f_ind_other" type="text" name="Industry (other)"></div>
+      </section>
+
+      <!-- 3 STORY -->
+      <section class="ix-step" data-chapter="Your business">
+        <span class="ix-kicker">Your story</span>
+        <h2 class="ix-q">Give us the elevator pitch.</h2>
+        <p class="ix-sub">Write it like you'd explain it to a friend. No need to sound fancy.</p>
+        <div class="ix-field"><label for="f_what">What does your business do?</label><textarea id="f_what" name="What they do" placeholder="We fix and replace AC units and furnaces for homeowners around Provo..." required></textarea></div>
+        <div class="ix-field"><label for="f_who">Who's your ideal customer?</label><textarea id="f_who" name="Ideal customer" placeholder="Homeowners with older systems who want it done right the first time." required></textarea></div>
+        <div class="ix-field"><label for="f_diff">Why do people pick you over the next option?</label><textarea id="f_diff" name="What makes them different" placeholder="Same-day service, family-owned, we explain everything before we start..." required></textarea></div>
+      </section>
+
+      <!-- 4 AUDIENCES -->
+      <section class="ix-step" data-chapter="Your business">
+        <span class="ix-kicker">Who it's for</span>
+        <h2 class="ix-q">Is the website for one kind of visitor, or two?</h2>
+        <p class="ix-sub">Some businesses talk to two different groups, like a staffing agency (offices that hire + people looking for work).</p>
+        <div class="ix-cards" data-required="radio" data-name="Audiences">
+          <label class="ix-cardopt"><input type="radio" name="Audiences" value="One type of customer"><span><b>One</b><small>We mostly talk to one kind of customer.</small></span></label>
+          <label class="ix-cardopt"><input type="radio" name="Audiences" value="Two groups"><span><b>Two</b><small>e.g. employers + job seekers, owners + tenants.</small></span></label>
+        </div>
+        <p class="ix-err">Pick one.</p>
+        <div class="ix-field" data-show-if="Audiences=Two groups" style="margin-top:18px">
+          <label for="f_aud">Describe each group</label>
+          <span class="ix-hint">Who they are, what they want from you, and what you want them to do on the site.</span>
+          <textarea id="f_aud" name="Audience details" placeholder="Dental offices | need temp hygienists fast | send a staffing request&#10;Hygienists | want flexible shifts | apply"></textarea>
+        </div>
+      </section>
+
+      <!-- 5 PROOF -->
+      <section class="ix-step" data-chapter="Your business">
+        <span class="ix-kicker">Bragging rights</span>
+        <h2 class="ix-q">Time to brag a little.</h2>
+        <p class="ix-sub">Only real stuff. We'll put it exactly as you write it. New business? Skip it, that's fine.</p>
+        <div class="ix-field"><label for="f_years">Years in business <span class="ix-opt">(optional)</span></label><input id="f_years" type="text" name="Years in business" placeholder="e.g. 12, or 'opened in 2024'"></div>
+        <div class="ix-field"><label for="f_creds">Licenses, certifications, awards <span class="ix-opt">(optional)</span></label><textarea id="f_creds" name="Licenses / certifications / awards" placeholder="Licensed & insured in Utah, NATE certified, Best of Utah Valley 2025..."></textarea></div>
+      </section>
+
+      <!-- 6 CONTACT -->
+      <section class="ix-step" data-chapter="Where & when">
+        <span class="ix-kicker">Where & when</span>
+        <h2 class="ix-q">How do customers reach you?</h2>
+        <p class="ix-sub">This should match your Google Business Profile exactly. Google checks.</p>
+        <div class="ix-row">
+          <div class="ix-field"><label for="f_bphone">Business phone</label><input id="f_bphone" type="tel" name="Business phone" required></div>
+          <div class="ix-field"><label for="f_bemail">Business email</label><span class="ix-hint">Website leads go here.</span><input id="f_bemail" type="email" name="Business email" required></div>
+        </div>
+        <div class="ix-field">
+          <span class="ix-legend">Do customers come to you, or do you go to them?</span>
+          <div class="ix-cards" data-required="radio" data-name="Location type">
+            <label class="ix-cardopt"><input type="radio" name="Location type" value="Customers come to us"><span><b>They come to us</b><small>Storefront, office or clinic.</small></span></label>
+            <label class="ix-cardopt"><input type="radio" name="Location type" value="We go to them (service area)"><span><b>We go to them</b><small>No public address.</small></span></label>
+            <label class="ix-cardopt"><input type="radio" name="Location type" value="Both"><span><b>Both</b><small>A location plus house calls.</small></span></label>
+          </div>
+          <p class="ix-err">Pick one.</p>
+        </div>
+        <div class="ix-field" data-show-if="Location type=Customers come to us|Both"><label for="f_street">Street address</label><input id="f_street" type="text" name="Street address" autocomplete="street-address"></div>
+        <div class="ix-field"><label for="f_city">City, state and ZIP</label><input id="f_city" type="text" name="City, state, ZIP" placeholder="Orem, UT 84058" required></div>
+        <div class="ix-field"><label for="f_hours">Hours</label><input id="f_hours" type="text" name="Hours" placeholder="Mon–Fri 9–6, Sat 10–2, closed Sunday" required></div>
+      </section>
+
+      <!-- 7 ONLINE -->
+      <section class="ix-step" data-chapter="Where & when">
+        <span class="ix-kicker">Find you online</span>
+        <h2 class="ix-q">Where else can people find you?</h2>
+        <p class="ix-sub">Paste whatever you have. Don't have a Google Business Profile? Write "none" and we'll help you set one up.</p>
+        <div class="ix-field"><label for="f_gbp">Google Business Profile link</label><input id="f_gbp" type="text" name="Google Business Profile" placeholder="https://g.page/..."></div>
+        <div class="ix-field"><label for="f_social">Social media links</label><textarea id="f_social" name="Social links" placeholder="instagram.com/yourbusiness&#10;facebook.com/yourbusiness" style="min-height:90px"></textarea></div>
+        <div class="ix-field">
+          <span class="ix-legend">Languages you can help customers in</span>
+          <div class="ix-chips">
+            <label class="ix-chip"><input type="checkbox" name="Languages" value="English" checked><span>English</span></label>
+            <label class="ix-chip"><input type="checkbox" name="Languages" value="Spanish"><span>Spanish</span></label>
+            <label class="ix-chip"><input type="checkbox" name="Languages" value="Portuguese"><span>Portuguese</span></label>
+          </div>
+        </div>
+        <div class="ix-field"><label for="f_lang">Other languages <span class="ix-opt">(optional)</span></label><input id="f_lang" type="text" name="Other languages"></div>
+      </section>
+
+      <!-- 8 MAP -->
+      <section class="ix-step" data-chapter="Where & when">
+        <span class="ix-kicker">Your turf</span>
+        <h2 class="ix-q">Where do you want to show up on Google?</h2>
+        <p class="ix-sub">This is how we decide which cities your site talks about.</p>
+        <div class="ix-row">
+          <div class="ix-field"><label for="f_main">Main city</label><input id="f_main" type="text" name="Main city" placeholder="Orem" required></div>
+          <div class="ix-field"><label for="f_county">County or region <span class="ix-opt">(optional)</span></label><input id="f_county" type="text" name="County / region" placeholder="Utah County"></div>
+        </div>
+        <div class="ix-field"><label for="f_cities">Other cities you serve</label><input id="f_cities" type="text" name="Other cities served" placeholder="Provo, Lehi, American Fork, Spanish Fork..."></div>
+        <div class="ix-field"><label for="f_search">What would a customer type into Google to find you?</label><input id="f_search" type="text" name="Search terms" placeholder="ac repair provo, emergency plumber near me"></div>
+        <div class="ix-field"><label for="f_comp">Your top local competitors <span class="ix-opt">(optional)</span></label><input id="f_comp" type="text" name="Competitors" placeholder="Names or websites"></div>
+      </section>
+
+      <!-- 9 SERVICES -->
+      <section class="ix-step" data-chapter="What you sell">
+        <span class="ix-kicker">The menu</span>
+        <h2 class="ix-q">What do you sell?</h2>
+        <p class="ix-sub">Add your main services. Each one gets its own page on your site. Price can be a number, "starting at," or "quoted."</p>
+        <div class="ix-svc-head" aria-hidden="true"><span>Service</span><span>Price</span><span>One-line description</span><span></span></div>
+        <div id="ixServices"></div>
+        <input type="hidden" name="Services" id="ixServicesOut">
+        <button type="button" class="ix-add" id="ixAddSvc">+ Add a service</button>
+        <p class="ix-err" id="ixSvcErr">Add at least one service.</p>
+      </section>
+
+      <!-- 10 OFFER -->
+      <section class="ix-step" data-chapter="What you sell">
+        <span class="ix-kicker">The first step</span>
+        <h2 class="ix-q">How do new customers get started with you?</h2>
+        <p class="ix-sub">Usually something easy and low-risk: a free estimate, a consultation, a first visit.</p>
+        <div class="ix-field"><label for="f_offer">The first step</label><input id="f_offer" type="text" name="Entry offer" placeholder="Free estimate" required></div>
+        <div class="ix-field">
+          <span class="ix-legend">Show prices on the website?</span>
+          <span class="ix-hint">Sites with visible prices usually get more inquiries.</span>
+          <div class="ix-cards" data-required="radio" data-name="Price display">
+            <label class="ix-cardopt"><input type="radio" name="Price display" value="Exact prices"><span><b>Yes, exact</b><small>Put the real numbers up.</small></span></label>
+            <label class="ix-cardopt"><input type="radio" name="Price display" value="Starting-at prices"><span><b>"Starting at"</b><small>Give a ballpark.</small></span></label>
+            <label class="ix-cardopt"><input type="radio" name="Price display" value="No prices, explain quotes"><span><b>No prices</b><small>Explain how quotes work.</small></span></label>
+          </div>
+          <p class="ix-err">Pick one.</p>
+        </div>
+        <div class="ix-field"><label for="f_terms">Contracts, cancellation or guarantees <span class="ix-opt">(optional)</span></label><input id="f_terms" type="text" name="Terms / guarantees" placeholder="No contracts, cancel anytime"></div>
+        <div class="ix-field"><label for="f_disc">Discounts, promos or financing <span class="ix-opt">(optional)</span></label><input id="f_disc" type="text" name="Discounts / financing" placeholder="10% off your first service"></div>
+      </section>
+
+      <!-- 11 LEADS -->
+      <section class="ix-step" data-chapter="What you sell">
+        <span class="ix-kicker">Getting leads</span>
+        <h2 class="ix-q">When someone loves your site, what should they do next?</h2>
+        <p class="ix-sub">Pick the one action that matters most. This becomes the big button on every page.</p>
+        <div class="ix-chips" data-required="radio" data-name="Main action">
+          <label class="ix-chip"><input type="radio" name="Main action" value="Call"><span>Call us</span></label>
+          <label class="ix-chip"><input type="radio" name="Main action" value="Fill out a form"><span>Fill out a form</span></label>
+          <label class="ix-chip"><input type="radio" name="Main action" value="Book online"><span>Book online</span></label>
+          <label class="ix-chip"><input type="radio" name="Main action" value="Text"><span>Text us</span></label>
+          <label class="ix-chip"><input type="radio" name="Main action" value="Visit in person"><span>Come visit</span></label>
+          <label class="ix-chip"><input type="radio" name="Main action" value="Buy online"><span>Buy online</span></label>
+        </div>
+        <p class="ix-err">Pick one.</p>
+        <div class="ix-field" style="margin-top:20px"><label for="f_book">Online booking link <span class="ix-opt">(if you have one)</span></label><input id="f_book" type="text" name="Booking link" placeholder="Calendly, Square, Vagaro, OpenTable..."></div>
+        <div class="ix-field"><label for="f_leadinfo">What do you need to know from a new lead? <span class="ix-opt">(optional)</span></label><input id="f_leadinfo" type="text" name="Lead form needs" placeholder="Service needed, address, preferred date"></div>
+        <div class="ix-field"><label for="f_app">Any app, client login, booking system or online store we need to keep? <span class="ix-opt">(optional)</span></label><span class="ix-hint">Paste the links, plus any PDFs people download from your current site.</span><textarea id="f_app" name="Existing app / portal / downloads" placeholder="yoursite.com/login, yoursite.com/register, timesheet.pdf" style="min-height:80px"></textarea></div>
+      </section>
+
+      <!-- 12 TEAM & REVIEWS -->
+      <section class="ix-step" data-chapter="People & proof">
+        <span class="ix-kicker">The people</span>
+        <h2 class="ix-q">Who's behind the business?</h2>
+        <p class="ix-sub">People hire people. A few sentences about the owners or team goes a long way.</p>
+        <div class="ix-field"><label for="f_team">Owners / team to feature <span class="ix-opt">(optional)</span></label><textarea id="f_team" name="Team bios" placeholder="Name, role, and a bit about them: background, why they do this, a fun fact."></textarea></div>
+        <div class="ix-field">
+          <span class="ix-legend">Do you have real photos of your team, place or work?</span>
+          <div class="ix-cards" data-required="radio" data-name="Photos">
+            <label class="ix-cardopt"><input type="radio" name="Photos" value="Plenty"><span><b>Plenty</b><small>We've got a camera roll full.</small></span></label>
+            <label class="ix-cardopt"><input type="radio" name="Photos" value="A few"><span><b>A few</b><small>Some good ones.</small></span></label>
+            <label class="ix-cardopt"><input type="radio" name="Photos" value="Need a photo shoot"><span><b>Not really</b><small>We need a photo shoot.</small></span></label>
+          </div>
+          <p class="ix-err">Pick one.</p>
+        </div>
+      </section>
+
+      <!-- 13 REVIEWS & FAQ -->
+      <section class="ix-step" data-chapter="People & proof">
+        <span class="ix-kicker">What people say</span>
+        <h2 class="ix-q">What do customers say, and what do they ask?</h2>
+        <p class="ix-sub">We only use real reviews, word for word. Brand new? Write "none yet." The questions become your FAQ, which helps a lot on Google.</p>
+        <div class="ix-field"><label for="f_reviews">3–5 of your best reviews</label><span class="ix-hint">Include the reviewer's first name and where it was posted.</span><textarea id="f_reviews" name="Reviews" placeholder='"They showed up the same day and..." - Sarah, Google' required></textarea></div>
+        <div class="ix-field"><label for="f_faq">Questions customers ask you all the time</label><textarea id="f_faq" name="Customer FAQs" placeholder="How much does it cost?&#10;Do you serve Lehi?&#10;How soon can you come out?" required></textarea></div>
+      </section>
+
+      <!-- 14 PACKAGE -->
+      <section class="ix-step" data-chapter="People & proof" data-auto>
+        <span class="ix-kicker">Your package</span>
+        <h2 class="ix-q">Which website package did you pick?</h2>
+        <p class="ix-sub">Not sure? That's fine, we'll go over it together.</p>
+        <div class="ix-cards" data-required="radio" data-name="Package">
+          <label class="ix-cardopt"><input type="radio" name="Package" value="Standard"><span><b>Standard</b><small>Home, a page for each service, pricing, about, contact, blog.</small></span></label>
+          <label class="ix-cardopt"><input type="radio" name="Package" value="Growth"><span><b>Growth</b><small>Everything in Standard, plus pages for your top cities.</small></span></label>
+          <label class="ix-cardopt"><input type="radio" name="Package" value="Not sure"><span><b>Not sure yet</b><small>Let's talk about it.</small></span></label>
+        </div>
+        <p class="ix-err">Pick one.</p>
+      </section>
+
+      <!-- 15 GROWTH CITIES (conditional) -->
+      <section class="ix-step" data-chapter="People & proof" data-step-if="Package=Growth">
+        <span class="ix-kicker">Growth package</span>
+        <h2 class="ix-q">Tell us about your top cities.</h2>
+        <p class="ix-sub">We only build a city page when we have real stuff from there: jobs, photos, reviews. That's what makes Google (and customers) trust it.</p>
+        <div class="ix-field"><label for="f_gcities">Your 3–5 most important cities</label><input id="f_gcities" type="text" name="Growth cities" placeholder="Lehi, American Fork, Spanish Fork"></div>
+        <div class="ix-field"><label for="f_gjobs">Real jobs you've done in each one</label><textarea id="f_gjobs" name="Jobs by city" placeholder="Lehi | new AC in a Traverse Mountain home | Aug 2026"></textarea></div>
+        <div class="ix-field"><label for="f_gphotos">Photos from those jobs <span class="ix-opt">(link)</span></label><input id="f_gphotos" type="text" name="City job photos" placeholder="Google Drive or Dropbox folder"></div>
+        <div class="ix-field"><label for="f_greviews">Reviews from customers in those cities <span class="ix-opt">(optional)</span></label><textarea id="f_greviews" name="Reviews by city"></textarea></div>
+        <div class="ix-field"><label for="f_glocal">Anything specific about working in each city <span class="ix-opt">(optional)</span></label><textarea id="f_glocal" name="Local details" placeholder="Neighborhoods you serve, hard water, old homes, HOAs, drive time, different pricing..."></textarea></div>
+      </section>
+
+      <!-- 16 CURRENT SITE -->
+      <section class="ix-step" data-chapter="Your look">
+        <span class="ix-kicker">Your look</span>
+        <h2 class="ix-q">Let's talk about your current look.</h2>
+        <p class="ix-sub">Pick what fits. No wrong answers.</p>
+        <div class="ix-cards" data-required="radio" data-name="Brand direction">
+          <label class="ix-cardopt"><input type="radio" name="Brand direction" value="Keep current look"><span><b>Keep it</b><small>Same fonts, colors and feel. Just a better site.</small></span></label>
+          <label class="ix-cardopt"><input type="radio" name="Brand direction" value="Refresh current look"><span><b>Refresh it</b><small>Keep the logo and colors, modernize the rest.</small></span></label>
+          <label class="ix-cardopt"><input type="radio" name="Brand direction" value="New brand"><span><b>Start fresh</b><small>We're ready for a whole new look.</small></span></label>
+          <label class="ix-cardopt"><input type="radio" name="Brand direction" value="No website yet"><span><b>No website yet</b><small>This is our first one.</small></span></label>
+        </div>
+        <p class="ix-err">Pick one.</p>
+        <div data-show-if="Brand direction=Keep current look|Refresh current look|New brand" style="margin-top:18px">
+          <div class="ix-field"><label for="f_cururl">Current website</label><input id="f_cururl" type="text" name="Current website" placeholder="yourbusiness.com"></div>
+          <div class="ix-row">
+            <div class="ix-field"><label for="f_like">What do you like about it?</label><textarea id="f_like" name="Likes about current site" style="min-height:90px"></textarea></div>
+            <div class="ix-field"><label for="f_dislike">What drives you crazy?</label><textarea id="f_dislike" name="Dislikes about current site" style="min-height:90px"></textarea></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 17 COLORS & FONTS -->
+      <section class="ix-step" data-chapter="Your look">
+        <span class="ix-kicker">Colors & fonts</span>
+        <h2 class="ix-q">Pick your colors.</h2>
+        <p class="ix-sub">Tap a circle to pick a color (faded ones are just examples and won't be sent), or type a hex code if you know it. No brand colors? Check the box and we'll build a palette for you.</p>
+        <div class="ix-swatches" id="ixSwatches"></div>
+        <button type="button" class="ix-add" id="ixAddSw" style="margin-top:14px">+ Add a color</button>
+        <input type="hidden" name="Brand colors" id="ixColorsOut">
+        <div class="ix-chips" style="margin-top:16px">
+          <label class="ix-chip"><input type="checkbox" name="Build palette for us" value="Yes" id="ixBuildPalette"><span>Build a palette for us</span></label>
+        </div>
+        <div class="ix-field" style="margin-top:20px"><label for="f_fonts">Fonts <span class="ix-opt">(if you know them)</span></label><input id="f_fonts" type="text" name="Fonts" placeholder="e.g. Montserrat and Lora, or 'pick for me'"></div>
+        <div class="ix-field"><label for="f_slogan">Slogan or tagline <span class="ix-opt">(optional)</span></label><input id="f_slogan" type="text" name="Slogan" placeholder="Or write 'help me write one'"></div>
+        <div class="ix-row">
+          <div class="ix-field"><label for="f_logo">Logo files <span class="ix-opt">(link)</span></label><input id="f_logo" type="text" name="Logo files link" placeholder="Google Drive or Dropbox"></div>
+          <div class="ix-field"><label for="f_photos">Photos for the site <span class="ix-opt">(link)</span></label><input id="f_photos" type="text" name="Photos link" placeholder="Google Drive or Dropbox"></div>
+        </div>
+      </section>
+
+      <!-- 18 VIBE -->
+      <section class="ix-step" data-chapter="Your look">
+        <span class="ix-kicker">The vibe</span>
+        <h2 class="ix-q">If your brand walked into a room, how would it act?</h2>
+        <p class="ix-sub">Pick 3 to 5.</p>
+        <div class="ix-chips" data-required="checkbox" data-min="1" data-max="5" data-name="Brand personality">
+          <label class="ix-chip"><input type="checkbox" name="Brand personality" value="Friendly"><span>Friendly</span></label>
+          <label class="ix-chip"><input type="checkbox" name="Brand personality" value="Professional"><span>Professional</span></label>
+          <label class="ix-chip"><input type="checkbox" name="Brand personality" value="Premium"><span>Premium</span></label>
+          <label class="ix-chip"><input type="checkbox" name="Brand personality" value="Playful"><span>Playful</span></label>
+          <label class="ix-chip"><input type="checkbox" name="Brand personality" value="Bold"><span>Bold</span></label>
+          <label class="ix-chip"><input type="checkbox" name="Brand personality" value="Calm"><span>Calm</span></label>
+          <label class="ix-chip"><input type="checkbox" name="Brand personality" value="Trustworthy"><span>Trustworthy</span></label>
+          <label class="ix-chip"><input type="checkbox" name="Brand personality" value="Modern"><span>Modern</span></label>
+          <label class="ix-chip"><input type="checkbox" name="Brand personality" value="Classic"><span>Classic</span></label>
+          <label class="ix-chip"><input type="checkbox" name="Brand personality" value="Hometown"><span>Hometown</span></label>
+          <label class="ix-chip"><input type="checkbox" name="Brand personality" value="Edgy"><span>Edgy</span></label>
+          <label class="ix-chip"><input type="checkbox" name="Brand personality" value="Family-friendly"><span>Family-friendly</span></label>
+        </div>
+        <p class="ix-err">Pick at least one (max 5).</p>
+        <div class="ix-field" style="margin-top:22px"><label for="f_tone">How should your website sound?</label><span class="ix-hint">Pretend your website is a person talking to a customer. What's it like?</span><textarea id="f_tone" name="Tone of voice" placeholder="Like a friendly neighbor who knows their stuff. Casual, no jargon, a little funny." required></textarea></div>
+        <div class="ix-field"><label for="f_avoid">Words or phrases to avoid <span class="ix-opt">(optional)</span></label><input id="f_avoid" type="text" name="Words to avoid" placeholder="'cheap', 'best in town', industry jargon..."></div>
+        <div class="ix-row">
+          <div class="ix-field"><label for="f_love">Websites you love <span class="ix-opt">(optional)</span></label><textarea id="f_love" name="Sites they love" placeholder="Link + what you like about it" style="min-height:80px"></textarea></div>
+          <div class="ix-field"><label for="f_hate">Styles you don't want <span class="ix-opt">(optional)</span></label><textarea id="f_hate" name="Styles to avoid" style="min-height:80px"></textarea></div>
+        </div>
+      </section>
+
+      <!-- 19 TECH -->
+      <section class="ix-step" data-chapter="The boring bits">
+        <span class="ix-kicker">The boring (but important) bits</span>
+        <h2 class="ix-q">Quick tech check.</h2>
+        <p class="ix-sub">No idea? Totally normal. Write "not sure" and we'll handle it.</p>
+        <div class="ix-row">
+          <div class="ix-field"><label for="f_domain">Domain you want</label><input id="f_domain" type="text" name="Domain" placeholder="yourbusiness.com" required></div>
+          <div class="ix-field"><label for="f_registrar">Where it's registered <span class="ix-opt">(optional)</span></label><input id="f_registrar" type="text" name="Domain registrar" placeholder="GoDaddy, Namecheap..."></div>
+        </div>
+        <div class="ix-field">
+          <span class="ix-legend">Do you own that domain already?</span>
+          <div class="ix-chips" data-required="radio" data-name="Owns domain">
+            <label class="ix-chip"><input type="radio" name="Owns domain" value="Yes"><span>Yes</span></label>
+            <label class="ix-chip"><input type="radio" name="Owns domain" value="No, buy it for us"><span>No, buy it for us</span></label>
+            <label class="ix-chip"><input type="radio" name="Owns domain" value="Not sure"><span>Not sure</span></label>
+          </div>
+          <p class="ix-err">Pick one.</p>
+        </div>
+        <div class="ix-field">
+          <span class="ix-legend">Google Analytics or Search Console set up?</span>
+          <div class="ix-chips">
+            <label class="ix-chip"><input type="radio" name="Analytics" value="Yes"><span>Yes</span></label>
+            <label class="ix-chip"><input type="radio" name="Analytics" value="No"><span>No</span></label>
+            <label class="ix-chip"><input type="radio" name="Analytics" value="Not sure"><span>Not sure</span></label>
+          </div>
+        </div>
+        <div class="ix-field">
+          <span class="ix-legend">After launch, who updates the site?</span>
+          <div class="ix-cards" data-required="radio" data-name="Updates after launch">
+            <label class="ix-cardopt"><input type="radio" name="Updates after launch" value="OJ Marketing care plan"><span><b>You guys</b><small>OJ handles edits on a monthly plan.</small></span></label>
+            <label class="ix-cardopt"><input type="radio" name="Updates after launch" value="Client"><span><b>We will</b><small>We'll make our own changes.</small></span></label>
+            <label class="ix-cardopt"><input type="radio" name="Updates after launch" value="Not sure"><span><b>Not sure yet</b><small>Let's talk about it.</small></span></label>
+          </div>
+          <p class="ix-err">Pick one.</p>
+        </div>
+      </section>
+
+      <!-- 20 WRAP -->
+      <section class="ix-step" data-chapter="The boring bits">
+        <span class="ix-kicker">Almost there</span>
+        <h2 class="ix-q">Last few, we promise.</h2>
+        <p class="ix-sub">Your cup is almost full.</p>
+        <div class="ix-field"><label for="f_blog">2–3 questions customers ask that we could turn into blog posts <span class="ix-opt">(optional)</span></label><textarea id="f_blog" name="Blog ideas" placeholder="How much does a new roof cost in Utah County?" style="min-height:90px"></textarea></div>
+        <div class="ix-field"><label for="f_when">When do you need the site live?</label><input id="f_when" type="text" name="Launch timing" placeholder="ASAP, by March 1, no rush..." required></div>
+        <div class="ix-field"><label for="f_else">Anything else we should know? <span class="ix-opt">(optional)</span></label><textarea id="f_else" name="Anything else" style="min-height:90px"></textarea></div>
+      </section>
+
+      <!-- 21 REVIEW -->
+      <section class="ix-step" data-chapter="Send it" data-review>
+        <span class="ix-cheer">Your cup is full</span>
+        <h2 class="ix-q">Look good?</h2>
+        <p class="ix-sub">Here's everything you told us. Tap "edit" to change anything, then send it our way.</p>
+        <div class="ix-review"><dl id="ixReview"></dl></div>
+      </section>
+
+      <!-- DONE (shown after FormSubmit redirects back with ?done=1) -->
+      <section class="ix-step" data-done>
+        <span class="ix-cheer">Sent!</span>
+        <h1 class="ix-big">Thank you. Let's make something great.</h1>
+        <p class="ix-sub" style="font-size:1.1rem">We've got your answers. Jackson or Olivia will read through everything and reach out within one business day to talk through anything we need.</p>
+        <p><a class="btn" href="./">Back to OJ Marketing</a></p>
+      </section>
+
+      <div class="ix-nav" id="ixNav">
+        <button type="button" class="ix-back" id="ixBack">&larr; Back</button>
+        <span class="ix-enter" id="ixEnterHint">or press <kbd>Enter</kbd></span>
+        <button type="button" class="btn" id="ixNext">Let's go</button>
+      </div>
+    </form>
+  </main>
+</div>
+
+<script>
+(function () {
+  var KEY = 'oj-intake-v1';
+  var form = document.getElementById('ixForm');
+  var steps = Array.prototype.slice.call(form.querySelectorAll('.ix-step'));
+  var doneStep = form.querySelector('[data-done]');
+  var reviewStep = form.querySelector('[data-review]');
+  var flowSteps = steps.filter(function (s) { return s !== doneStep; });
+  var nextBtn = document.getElementById('ixNext');
+  var backBtn = document.getElementById('ixBack');
+  var nav = document.getElementById('ixNav');
+  var saveEl = document.getElementById('ixSave');
+  var cur = 0;
+
+  var store = {
+    get: function () { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } },
+    set: function (v) { try { localStorage.setItem(KEY, JSON.stringify(v)); return true; } catch (e) { return false; } },
+    clear: function () { try { localStorage.removeItem(KEY); } catch (e) {} }
+  };
+
+  /* ---------- value helpers ---------- */
+  function val(name) {
+    var els = form.querySelectorAll('[name="' + name + '"]');
+    var out = [];
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.type === 'radio' || el.type === 'checkbox') { if (el.checked) out.push(el.value); }
+      else if (el.value) out.push(el.value);
+    }
+    return out.join(', ');
+  }
+  function matches(cond) { // "Name=A|B"
+    var p = cond.split('='); var v = val(p[0]);
+    return p[1].split('|').indexOf(v) > -1;
+  }
+  function inFlow(s) { return !s.hasAttribute('data-step-if') || matches(s.getAttribute('data-step-if')); }
+
+  /* ---------- services rows ---------- */
+  var svcWrap = document.getElementById('ixServices');
+  function addSvc(d) {
+    d = d || {};
+    var row = document.createElement('div');
+    row.className = 'ix-svc';
+    row.innerHTML = '<input type="text" class="ix-svc-name" placeholder="Service" aria-label="Service name">' +
+      '<input type="text" class="ix-svc-price" placeholder="$ or quoted" aria-label="Price">' +
+      '<input type="text" class="ix-svc-desc" placeholder="What it is, in one line" aria-label="Description">' +
+      '<button type="button" class="ix-x" aria-label="Remove service">&times;</button>';
+    row.querySelector('.ix-svc-name').value = d.n || '';
+    row.querySelector('.ix-svc-price').value = d.p || '';
+    row.querySelector('.ix-svc-desc').value = d.d || '';
+    row.querySelector('.ix-x').addEventListener('click', function () {
+      if (svcWrap.children.length > 1) row.remove(); else row.querySelectorAll('input').forEach(function (i) { i.value = ''; });
+      save();
+    });
+    svcWrap.appendChild(row);
+    return row;
+  }
+  function svcData() {
+    return Array.prototype.map.call(svcWrap.children, function (r) {
+      return { n: r.querySelector('.ix-svc-name').value.trim(), p: r.querySelector('.ix-svc-price').value.trim(), d: r.querySelector('.ix-svc-desc').value.trim() };
+    }).filter(function (x) { return x.n; });
+  }
+  document.getElementById('ixAddSvc').addEventListener('click', function () { addSvc().querySelector('input').focus(); });
+
+  /* ---------- color swatches ---------- */
+  var swWrap = document.getElementById('ixSwatches');
+  var defaults = ['#1F3A5F', '#F2A541', '#F7F3EE'];
+  function addSw(hex) {
+    var d = document.createElement('div');
+    d.className = 'ix-sw';
+    d.innerHTML = '<input type="color" aria-label="Pick a color"><input type="text" maxlength="7" aria-label="Hex code"><button type="button" class="ix-x" aria-label="Remove color">&times;</button>';
+    var c = d.querySelector('[type=color]'), t = d.querySelector('[type=text]');
+    c.value = hex; t.value = hex.toUpperCase();
+    c.addEventListener('input', function () { t.value = c.value.toUpperCase(); d.dataset.touched = '1'; save(); });
+    t.addEventListener('input', function () {
+      var v = t.value.trim(); if (v[0] !== '#') v = '#' + v;
+      if (/^#[0-9a-f]{6}$/i.test(v)) { c.value = v; d.dataset.touched = '1'; save(); }
+    });
+    d.querySelector('.ix-x').addEventListener('click', function () { d.remove(); save(); });
+    swWrap.appendChild(d);
+    return d;
+  }
+  function swData() {
+    return Array.prototype.filter.call(swWrap.children, function (d) { return d.dataset.touched; })
+      .map(function (d) { return d.querySelector('[type=text]').value.toUpperCase(); });
+  }
+  document.getElementById('ixAddSw').addEventListener('click', function () {
+    if (swWrap.children.length < 6) { var d = addSw('#FF4A1C'); d.dataset.touched = '1'; save(); }
+  });
+
+  /* ---------- chapters + cup ---------- */
+  var chapters = [];
+  flowSteps.forEach(function (s) { var c = s.getAttribute('data-chapter'); if (c && c !== 'Hello' && chapters.indexOf(c) < 0) chapters.push(c); });
+  var chapEl = document.getElementById('ixChapters');
+  chapters.forEach(function (c) { var li = document.createElement('li'); li.textContent = c; chapEl.appendChild(li); });
+  var notes = ['Let\'s fill this cup.', 'Off to a great start.', 'Pouring nicely.', 'Halfway there.', 'Getting full.', 'Almost to the brim.', 'Full cup!'];
+
+  function updateProgress() {
+    var visible = flowSteps.filter(inFlow);
+    var idx = visible.indexOf(flowSteps[cur]);
+    var pct = Math.round(Math.max(0, idx) / (visible.length - 1) * 100);
+    document.getElementById('cupFill').style.transform = 'translateY(' + (132 - (pct / 100) * 100) + 'px)';
+    document.getElementById('ixPct').textContent = pct + '%';
+    document.getElementById('ixNote').textContent = notes[Math.min(notes.length - 1, Math.floor(pct / 100 * (notes.length - 1) + 0.0001))];
+    var nowChap = flowSteps[cur].getAttribute('data-chapter');
+    var nowIdx = chapters.indexOf(nowChap);
+    Array.prototype.forEach.call(chapEl.children, function (li, i) {
+      li.className = i < nowIdx ? 'is-done' : (i === nowIdx ? 'is-now' : '');
+    });
+  }
+
+  /* ---------- conditional fields ---------- */
+  function applyShowIf() {
+    form.querySelectorAll('[data-show-if]').forEach(function (el) {
+      el.hidden = !matches(el.getAttribute('data-show-if'));
+    });
+  }
+
+  /* ---------- validation ---------- */
+  function validate(step) {
+    var ok = true, first = null;
+    step.querySelectorAll('.ix-err').forEach(function (e) { e.classList.remove('is-on'); });
+    step.querySelectorAll('.is-invalid').forEach(function (e) { e.classList.remove('is-invalid'); });
+    step.querySelectorAll('input[required], textarea[required]').forEach(function (el) {
+      if (el.closest('[hidden]')) return;
+      var bad = !el.value.trim() || (el.type === 'email' && !/^\S+@\S+\.\S+$/.test(el.value.trim()));
+      if (bad) { ok = false; el.classList.add('is-invalid'); first = first || el; }
+    });
+    step.querySelectorAll('[data-required]').forEach(function (g) {
+      if (g.closest('[hidden]')) return;
+      var n = g.querySelectorAll('input:checked').length;
+      var min = +(g.getAttribute('data-min') || 1), max = +(g.getAttribute('data-max') || 99);
+      if (n < min || n > max) {
+        ok = false;
+        var err = g.nextElementSibling; if (err && err.classList.contains('ix-err')) err.classList.add('is-on');
+        first = first || g.querySelector('input');
+      }
+    });
+    if (step.contains(svcWrap) && !svcData().length) {
+      ok = false; document.getElementById('ixSvcErr').classList.add('is-on');
+      first = first || svcWrap.querySelector('input');
+    }
+    if (first) first.focus();
+    return ok;
+  }
+
+  /* ---------- review ---------- */
+  function syncHidden() {
+    document.getElementById('ixServicesOut').value = svcData().map(function (s) { return s.n + ' | ' + (s.p || '?') + ' | ' + s.d; }).join('\n');
+    var colors = swData();
+    if (document.getElementById('ixBuildPalette').checked) colors.push('(build a palette for us)');
+    document.getElementById('ixColorsOut').value = colors.join(', ');
+    var biz = val('Business name');
+    document.getElementById('ixSubject').value = 'New website intake: ' + (biz || 'new client');
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function buildReview() {
+    syncHidden();
+    var dl = document.getElementById('ixReview'); dl.innerHTML = '';
+    flowSteps.forEach(function (s, i) {
+      if (s === reviewStep || !inFlow(s)) return;
+      var seen = {};
+      s.querySelectorAll('[name]').forEach(function (el) {
+        var n = el.name; if (seen[n] || n.charAt(0) === '_' || el.closest('[hidden]')) return; seen[n] = 1;
+        var v = val(n); if (!v) return;
+        var div = document.createElement('div');
+        div.innerHTML = '<dt>' + esc(n) + '<a href="#" class="ix-edit" data-go="' + i + '">edit</a></dt><dd>' + esc(v) + '</dd>';
+        dl.appendChild(div);
+      });
+    });
+    dl.querySelectorAll('.ix-edit').forEach(function (a) {
+      a.addEventListener('click', function (e) { e.preventDefault(); go(+a.getAttribute('data-go'), true); });
+    });
+  }
+
+  /* ---------- save / restore ---------- */
+  var saveTimer;
+  function save() {
+    var data = { step: cur, fields: {}, svcs: svcData(), sw: swData() };
+    form.querySelectorAll('input[name], textarea[name]').forEach(function (el) {
+      if (el.type === 'hidden' || el.name.charAt(0) === '_') return;
+      if (el.type === 'radio' || el.type === 'checkbox') { if (el.checked) (data.fields[el.name] = data.fields[el.name] || []).push(el.value); else data.fields[el.name] = data.fields[el.name] || []; }
+      else data.fields[el.name] = el.value;
+    });
+    if (store.set(data)) {
+      saveEl.textContent = 'Saved';
+      clearTimeout(saveTimer); saveTimer = setTimeout(function () { saveEl.textContent = ''; }, 1500);
+    }
+  }
+  function restore() {
+    var d = store.get(); if (!d) return 0;
+    form.querySelectorAll('input[name], textarea[name]').forEach(function (el) {
+      if (!(el.name in d.fields)) return;
+      var v = d.fields[el.name];
+      if (el.type === 'radio' || el.type === 'checkbox') el.checked = Array.isArray(v) && v.indexOf(el.value) > -1;
+      else if (el.type !== 'hidden') el.value = v;
+    });
+    if (d.svcs && d.svcs.length) { svcWrap.innerHTML = ''; d.svcs.forEach(addSvc); }
+    if (d.sw && d.sw.length) { swWrap.innerHTML = ''; d.sw.forEach(function (h) { addSw(h).dataset.touched = '1'; }); }
+    return d.step || 0;
+  }
+
+  /* ---------- navigation ---------- */
+  function go(i, back) {
+    flowSteps[cur].classList.remove('is-active', 'is-back');
+    cur = i;
+    var s = flowSteps[cur];
+    s.classList.add('is-active'); if (back) s.classList.add('is-back');
+    applyShowIf();
+    if (s === reviewStep) buildReview();
+    backBtn.hidden = cur === 0;
+    nextBtn.textContent = cur === 0 ? 'Let\'s go' : (s === reviewStep ? 'Send it our way' : 'Next');
+    updateProgress();
+    save();
+    var card = document.querySelector('.ix-card');
+    if (card.getBoundingClientRect().top < 0) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    var f = s.querySelector('input:not([type=hidden]):not([type=radio]):not([type=checkbox]), textarea');
+    if (f && window.matchMedia('(hover: hover)').matches && cur > 0) setTimeout(function () { f.focus({ preventScroll: true }); }, 60);
+  }
+  function next() {
+    var s = flowSteps[cur];
+    if (s === reviewStep) { submit(); return; }
+    if (!validate(s)) return;
+    var j = cur + 1; while (j < flowSteps.length && !inFlow(flowSteps[j])) j++;
+    go(j);
+  }
+  function prev() {
+    var j = cur - 1; while (j > 0 && !inFlow(flowSteps[j])) j--;
+    go(Math.max(0, j), true);
+  }
+  function submit() {
+    syncHidden();
+    nextBtn.disabled = true; nextBtn.textContent = 'Sending...';
+    // Unnamed helper inputs (services rows, swatches) are not sent; hidden fields carry their values.
+    form.submit();
+  }
+  nextBtn.addEventListener('click', next);
+  backBtn.addEventListener('click', prev);
+  form.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.shiftKey && e.target.tagName !== 'TEXTAREA' && e.target.tagName !== 'BUTTON') { e.preventDefault(); next(); }
+  });
+  form.addEventListener('input', function (e) {
+    var g = e.target.closest('[data-required]'); if (g && g.nextElementSibling) g.nextElementSibling.classList.remove('is-on');
+    e.target.classList && e.target.classList.remove('is-invalid');
+    applyShowIf(); save();
+  });
+  form.addEventListener('change', function (e) {
+    applyShowIf(); updateProgress(); save();
+    // auto-advance on single-choice screens with nothing else to fill
+    var s = flowSteps[cur];
+    if (e.target.type === 'radio' && s.hasAttribute('data-auto')) {
+      setTimeout(function () { if (flowSteps[cur] === s) next(); }, 350);
+    }
+  });
+
+  /* ---------- confetti ---------- */
+  function confetti() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var box = document.createElement('div'); box.className = 'ix-confetti';
+    var cols = ['#5BE33B', '#FF4A1C', '#FF3FC8', '#FFF4EC', '#FF9A1F'];
+    for (var i = 0; i < 70; i++) {
+      var p = document.createElement('i');
+      p.style.left = Math.random() * 100 + 'vw';
+      p.style.background = cols[i % cols.length];
+      p.style.animationDuration = (1.8 + Math.random() * 1.8) + 's';
+      p.style.animationDelay = (Math.random() * .6) + 's';
+      box.appendChild(p);
+    }
+    document.body.appendChild(box);
+    setTimeout(function () { box.remove(); }, 4500);
+  }
+
+  /* ---------- start ---------- */
+  if (/[?&]done=1/.test(location.search)) {
+    store.clear();
+    steps.forEach(function (s) { s.classList.remove('is-active'); });
+    doneStep.classList.add('is-active');
+    nav.style.display = 'none';
+    document.getElementById('cupFill').style.transform = 'translateY(32px)';
+    document.getElementById('ixPct').textContent = '100%';
+    document.getElementById('ixNote').textContent = 'Full cup!';
+    Array.prototype.forEach.call(chapEl.children, function (li) { li.className = 'is-done'; });
+    confetti();
+    return;
+  }
+  addSvc(); addSvc();
+  defaults.forEach(addSw);
+  var startAt = restore();
+  if (startAt >= flowSteps.length) startAt = 0;
+  cur = 0; flowSteps[0].classList.add('is-active');
+  go(startAt);
+})();
+</script>
+</body>
+</html>
