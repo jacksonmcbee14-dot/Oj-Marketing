@@ -101,6 +101,30 @@
     .ix-sw:not([data-touched]) input[type=color] { box-shadow: none; border-style: dashed; }
     .ix-sw .ix-x { width: 28px; height: 28px; font-size: .85rem; }
 
+    /* uploads */
+    .ix-field > .ix-drop, .ix-drop { display: flex; margin: 0; font-weight: 400; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 120px; padding: 18px; border: 2px dashed var(--ink); border-radius: 16px; background: var(--white); cursor: pointer; text-align: center; transition: background .15s ease, transform .1s ease; }
+    .ix-drop:hover, .ix-drop.is-over { background: #EFFFE9; }
+    .ix-drop.is-over { transform: scale(1.01); border-style: solid; }
+    .ix-drop input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+    .ix-drop b { font-family: var(--display); font-weight: 600; font-size: 1.15rem; }
+    .ix-drop small { color: var(--muted); }
+    .ix-drop:focus-within { outline: 3px solid var(--orange); outline-offset: 2px; }
+    .ix-folderbtn { margin-top: 10px; }
+    @media (hover: none) { .ix-drop small { display: none; } }
+    @media (hover: none) { .ix-folderbtn { display: none; } }
+    .ix-thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; margin-top: 12px; }
+    .ix-thumbs:empty { display: none; }
+    .ix-thumb { position: relative; aspect-ratio: 1; border: 2px solid var(--ink); border-radius: 12px; overflow: hidden; background: var(--white); display: grid; place-items: center; }
+    .ix-thumb img { width: 100%; height: 100%; object-fit: contain; }
+    .ix-thumb.is-photo img { object-fit: cover; }
+    .ix-thumb span { font-size: .72rem; font-weight: 700; padding: 6px; text-align: center; word-break: break-all; }
+    .ix-thumb .ix-x { position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; font-size: .85rem; }
+    .ix-thumb.is-busy::after { content: "Shrinking..."; position: absolute; inset: 0; display: grid; place-items: center; background: rgba(255,244,236,.85); font-size: .75rem; font-weight: 700; }
+    .ix-meter { display: flex; align-items: center; gap: 12px; margin-top: 6px; font-size: .88rem; font-weight: 600; }
+    .ix-meter-bar { flex: 1; height: 10px; border: 2px solid var(--ink); border-radius: 999px; overflow: hidden; background: var(--white); }
+    .ix-meter-bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s ease; }
+    .ix-meter.is-full .ix-meter-bar i { background: var(--pink, #FF3FC8); }
+
     /* nav */
     .ix-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 28px; padding-top: 20px; border-top: 2px dashed var(--line); }
     .ix-back { background: none; border: 0; font: inherit; font-weight: 700; color: var(--ink); cursor: pointer; padding: 10px 4px; }
@@ -185,7 +209,7 @@
   </aside>
 
   <main class="ix-card">
-    <form id="ixForm" action="https://formsubmit.co/ojmarketingoffice@gmail.com" method="POST" novalidate>
+    <form id="ixForm" action="https://formsubmit.co/ojmarketingoffice@gmail.com" method="POST" enctype="multipart/form-data" novalidate>
       <input type="hidden" name="_subject" id="ixSubject" value="New website intake - OJ Marketing">
       <input type="hidden" name="_template" value="table">
       <input type="hidden" name="_captcha" value="false">
@@ -470,10 +494,41 @@
         </div>
         <div class="ix-field" style="margin-top:20px"><label for="f_fonts">Fonts <span class="ix-opt">(if you know them)</span></label><input id="f_fonts" type="text" name="Fonts" placeholder="e.g. Montserrat and Lora, or 'pick for me'"></div>
         <div class="ix-field"><label for="f_slogan">Slogan or tagline <span class="ix-opt">(optional)</span></label><input id="f_slogan" type="text" name="Slogan" placeholder="Or write 'help me write one'"></div>
-        <div class="ix-row">
-          <div class="ix-field"><label for="f_logo">Logo files <span class="ix-opt">(link)</span></label><input id="f_logo" type="text" name="Logo files link" placeholder="Google Drive or Dropbox"></div>
-          <div class="ix-field"><label for="f_photos">Photos for the site <span class="ix-opt">(link)</span></label><input id="f_photos" type="text" name="Photos link" placeholder="Google Drive or Dropbox"></div>
+      </section>
+
+      <!-- 17b LOGO & PHOTOS -->
+      <section class="ix-step" data-chapter="Your look">
+        <span class="ix-kicker">Logo &amp; photos</span>
+        <h2 class="ix-q">Drop in your logo and photos.</h2>
+        <p class="ix-sub">Drag files here or tap to choose them from your computer or phone. We shrink photos automatically so they send fast. Don't have them handy? Skip this, we can grab them later.</p>
+
+        <div class="ix-field">
+          <span class="ix-legend">Your logo</span>
+          <span class="ix-hint">Any version you have: PNG, JPG, SVG, PDF, AI or EPS. Include a white or transparent one if you have it.</span>
+          <label class="ix-drop" data-kind="logo">
+            <input type="file" multiple accept="image/*,.svg,.pdf,.ai,.eps" data-kind="logo">
+            <b>Add logo files</b><small>or drag them here</small>
+          </label>
+          <div class="ix-thumbs" id="ixLogoThumbs"></div>
         </div>
+
+        <div class="ix-field">
+          <span class="ix-legend">Photos for the website</span>
+          <span class="ix-hint">Your team, your place, your work, happy customers (with their OK). Up to 15.</span>
+          <label class="ix-drop" data-kind="photo">
+            <input type="file" multiple accept="image/*" data-kind="photo">
+            <b>Add photos</b><small>or drag them here</small>
+          </label>
+          <button type="button" class="ix-add ix-folderbtn" id="ixFolderBtn">Choose a whole folder</button>
+          <input type="file" id="ixFolder" webkitdirectory multiple hidden data-kind="photo">
+          <div class="ix-thumbs" id="ixPhotoThumbs"></div>
+        </div>
+
+        <div class="ix-meter" aria-live="polite"><div class="ix-meter-bar"><i id="ixMeterFill"></i></div><span id="ixMeterText">0 MB of 9 MB used</span></div>
+        <p class="ix-err" id="ixFileErr"></p>
+        <p class="ix-hint" style="margin-top:10px">Files only send when you finish the form. If you leave and come back, you'll need to add them again.</p>
+
+        <div class="ix-field" style="margin-top:18px"><label for="f_assets">Too many or too big? Paste a link instead <span class="ix-opt">(optional)</span></label><input id="f_assets" type="text" name="Logo / photos link" placeholder="Google Drive, Dropbox or iCloud folder link"><span class="ix-hint" style="margin-top:6px">Set it so anyone with the link can view.</span></div>
       </section>
 
       <!-- 18 VIBE -->
@@ -722,6 +777,101 @@
     return ok;
   }
 
+  /* ---------- logo & photo uploads ---------- */
+  var BUDGET = 9 * 1024 * 1024, MAX_PHOTOS = 15;
+  var uploads = { logo: [], photo: [] };
+  var fileErr = document.getElementById('ixFileErr');
+  function totalBytes() { return uploads.logo.concat(uploads.photo).reduce(function (t, u) { return t + (u.file ? u.file.size : 0); }, 0); }
+  function mb(b) { return (b / 1048576).toFixed(1); }
+  function updateMeter() {
+    var t = totalBytes();
+    document.getElementById('ixMeterFill').style.width = Math.min(100, t / BUDGET * 100) + '%';
+    document.getElementById('ixMeterText').textContent = mb(t) + ' MB of 9 MB used';
+    document.querySelector('.ix-meter').classList.toggle('is-full', t > BUDGET * .9);
+  }
+  function showFileErr(msg) { fileErr.textContent = msg; fileErr.classList.toggle('is-on', !!msg); }
+  function isRaster(f) { return /^image\/(jpeg|png|webp|heic|heif)$/i.test(f.type) || /\.(jpe?g|png|webp|heic|heif)$/i.test(f.name); }
+  function shrink(file, kind) {
+    // Photos: max 2000px JPEG. Logos: only resize big rasters, keep PNG for transparency.
+    var limit = kind === 'photo' ? 500 * 1024 : 1.5 * 1024 * 1024;
+    if (!isRaster(file) || file.size <= limit || !window.createImageBitmap) return Promise.resolve(file);
+    return createImageBitmap(file).then(function (bmp) {
+      var max = 2000, sc = Math.min(1, max / Math.max(bmp.width, bmp.height));
+      var c = document.createElement('canvas');
+      c.width = Math.round(bmp.width * sc); c.height = Math.round(bmp.height * sc);
+      c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+      var png = kind === 'logo' && /png/i.test(file.type);
+      return new Promise(function (res) {
+        c.toBlob(function (blob) {
+          if (!blob || blob.size >= file.size) return res(file);
+          var base = file.name.replace(/\.[^.]+$/, '');
+          res(new File([blob], base + (png ? '.png' : '.jpg'), { type: png ? 'image/png' : 'image/jpeg' }));
+        }, png ? 'image/png' : 'image/jpeg', .82);
+      });
+    }).catch(function () { return file; });
+  }
+  function renderThumbs(kind) {
+    var box = document.getElementById(kind === 'logo' ? 'ixLogoThumbs' : 'ixPhotoThumbs');
+    box.innerHTML = '';
+    uploads[kind].forEach(function (u, i) {
+      var d = document.createElement('div');
+      d.className = 'ix-thumb' + (kind === 'photo' ? ' is-photo' : '') + (u.busy ? ' is-busy' : '');
+      var f = u.file || u.orig;
+      if (u.url) { var im = document.createElement('img'); im.src = u.url; im.alt = f.name; d.appendChild(im); }
+      else { var sp = document.createElement('span'); sp.textContent = f.name; d.appendChild(sp); }
+      var x = document.createElement('button'); x.type = 'button'; x.className = 'ix-x'; x.setAttribute('aria-label', 'Remove ' + f.name); x.innerHTML = '&times;';
+      x.addEventListener('click', function () { if (u.url) URL.revokeObjectURL(u.url); uploads[kind].splice(uploads[kind].indexOf(u), 1); renderThumbs(kind); updateMeter(); showFileErr(''); });
+      d.appendChild(x);
+      box.appendChild(d);
+    });
+  }
+  function addFiles(list, kind) {
+    showFileErr('');
+    var files = Array.prototype.filter.call(list, function (f) { return f.size > 0 && f.name.charAt(0) !== '.'; });
+    if (kind === 'photo') files = files.filter(function (f) { return isRaster(f) || /^image\//.test(f.type); });
+    var skipped = 0;
+    files.forEach(function (f) {
+      if (kind === 'photo' && uploads.photo.length >= MAX_PHOTOS) { skipped++; return; }
+      var u = { orig: f, file: null, busy: true, url: /^image\/(?!heic|heif)/i.test(f.type) && !/\.(ai|eps)$/i.test(f.name) ? URL.createObjectURL(f) : null };
+      uploads[kind].push(u);
+      shrink(f, kind).then(function (out) {
+        u.busy = false;
+        if (totalBytes() + out.size > BUDGET) {
+          uploads[kind].splice(uploads[kind].indexOf(u), 1);
+          showFileErr('"' + f.name + '" won\'t fit (9 MB limit). Paste a Drive or Dropbox link below for the rest.');
+        } else { u.file = out; }
+        renderThumbs(kind); updateMeter();
+      });
+    });
+    if (skipped) showFileErr('That\'s the ' + MAX_PHOTOS + '-photo limit. Paste a link below for the rest.');
+    renderThumbs(kind);
+  }
+  form.querySelectorAll('input[type=file][data-kind]').forEach(function (inp) {
+    inp.addEventListener('change', function () { addFiles(inp.files, inp.getAttribute('data-kind')); inp.value = ''; });
+  });
+  document.getElementById('ixFolderBtn').addEventListener('click', function () { document.getElementById('ixFolder').click(); });
+  form.querySelectorAll('.ix-drop').forEach(function (z) {
+    ['dragenter', 'dragover'].forEach(function (ev) { z.addEventListener(ev, function (e) { e.preventDefault(); z.classList.add('is-over'); }); });
+    ['dragleave', 'drop'].forEach(function (ev) { z.addEventListener(ev, function (e) { e.preventDefault(); z.classList.remove('is-over'); }); });
+    z.addEventListener('drop', function (e) { if (e.dataTransfer && e.dataTransfer.files.length) addFiles(e.dataTransfer.files, z.getAttribute('data-kind')); });
+  });
+  function attachFiles() {
+    form.querySelectorAll('input[data-attached]').forEach(function (el) { el.remove(); });
+    if (!window.DataTransfer) return;
+    [['logo', 'Logo'], ['photo', 'Photo']].forEach(function (k) {
+      uploads[k[0]].forEach(function (u, i) {
+        if (!u.file) return;
+        try {
+          var dt = new DataTransfer(); dt.items.add(u.file);
+          var inp = document.createElement('input');
+          inp.type = 'file'; inp.name = k[1] + ' ' + (i + 1); inp.hidden = true; inp.setAttribute('data-attached', '');
+          inp.files = dt.files;
+          form.appendChild(inp);
+        } catch (e) {}
+      });
+    });
+  }
+
   /* ---------- review ---------- */
   function syncHidden() {
     document.getElementById('ixServicesOut').value = svcData().map(function (s) { return s.n + ' | ' + (s.p || '?') + ' | ' + s.d; }).join('\n');
@@ -746,6 +896,14 @@
         dl.appendChild(div);
       });
     });
+    var fileStep = flowSteps.indexOf(document.getElementById('ixLogoThumbs').closest('.ix-step'));
+    [['logo', 'Logo files'], ['photo', 'Photos']].forEach(function (k) {
+      var ok = uploads[k[0]].filter(function (u) { return u.file; });
+      if (!ok.length) return;
+      var div = document.createElement('div');
+      div.innerHTML = '<dt>' + k[1] + '<a href="#" class="ix-edit" data-go="' + fileStep + '">edit</a></dt><dd>' + ok.length + ' attached (' + esc(ok.map(function (u) { return u.file.name; }).join(', ')) + ')</dd>';
+      dl.appendChild(div);
+    });
     dl.querySelectorAll('.ix-edit').forEach(function (a) {
       a.addEventListener('click', function (e) { e.preventDefault(); go(+a.getAttribute('data-go'), true); });
     });
@@ -756,7 +914,7 @@
   function save() {
     var data = { step: cur, fields: {}, svcs: svcData(), sw: swData() };
     form.querySelectorAll('input[name], textarea[name]').forEach(function (el) {
-      if (el.type === 'hidden' || el.name.charAt(0) === '_') return;
+      if (el.type === 'hidden' || el.type === 'file' || el.name.charAt(0) === '_') return;
       if (el.type === 'radio' || el.type === 'checkbox') { if (el.checked) (data.fields[el.name] = data.fields[el.name] || []).push(el.value); else data.fields[el.name] = data.fields[el.name] || []; }
       else data.fields[el.name] = el.value;
     });
@@ -808,7 +966,9 @@
   }
   function submit() {
     syncHidden();
-    nextBtn.disabled = true; nextBtn.textContent = 'Sending...';
+    if (uploads.logo.concat(uploads.photo).some(function (u) { return u.busy; })) { showFileErr('Hang on, still shrinking photos...'); return; }
+    attachFiles();
+    nextBtn.disabled = true; nextBtn.textContent = totalBytes() > 0 ? 'Sending (uploading files)...' : 'Sending...';
     // Unnamed helper inputs (services rows, swatches) are not sent; hidden fields carry their values.
     form.submit();
   }
