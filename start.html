@@ -119,6 +119,10 @@
     .ix-thumb.is-photo img { object-fit: cover; }
     .ix-thumb span { font-size: .72rem; font-weight: 700; padding: 6px; text-align: center; word-break: break-all; }
     .ix-thumb .ix-x { position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; font-size: .85rem; }
+    .ix-drop--inspo { background: repeating-linear-gradient(45deg, var(--white) 0 12px, #FFF4EC 12px 24px); }
+    .ix-thumbwrap { display: flex; flex-direction: column; gap: 6px; }
+    .ix-thumbwrap input { padding: 6px 8px !important; font-size: .8rem !important; border-radius: 8px !important; border-width: 1.5px !important; }
+    .ix-thumbs[data-thumbs=work] { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
     .ix-thumb.is-busy::after { content: "Shrinking..."; position: absolute; inset: 0; display: grid; place-items: center; background: rgba(255,244,236,.85); font-size: .75rem; font-weight: 700; }
     .ix-meter { display: flex; align-items: center; gap: 12px; margin-top: 6px; font-size: .88rem; font-weight: 600; }
     .ix-meter-bar { flex: 1; height: 10px; border: 2px solid var(--ink); border-radius: 999px; overflow: hidden; background: var(--white); }
@@ -509,20 +513,41 @@
             <input type="file" multiple accept="image/*,.svg,.pdf,.ai,.eps" data-kind="logo">
             <b>Add logo files</b><small>or drag them here</small>
           </label>
-          <div class="ix-thumbs" id="ixLogoThumbs"></div>
+          <div class="ix-thumbs" id="ixLogoThumbs" data-thumbs="logo"></div>
         </div>
 
         <div class="ix-field">
-          <span class="ix-legend">Photos for the website</span>
-          <span class="ix-hint">Your team, your place, your work, happy customers (with their OK). Up to 15.</span>
-          <label class="ix-drop" data-kind="photo">
-            <input type="file" multiple accept="image/*" data-kind="photo">
-            <b>Add photos</b><small>or drag them here</small>
+          <span class="ix-legend">Photos of you &amp; your team</span>
+          <span class="ix-hint">Headshots, team shots, you at work, your shop or office. Up to 10.</span>
+          <label class="ix-drop" data-kind="team">
+            <input type="file" multiple accept="image/*" data-kind="team">
+            <b>Add photos of you</b><small>or drag them here</small>
+          </label>
+          <div class="ix-thumbs" data-thumbs="team"></div>
+        </div>
+
+        <div class="ix-field">
+          <span class="ix-legend">Your work</span>
+          <span class="ix-hint">Projects, before &amp; afters, products, results. Only work you did. Add a quick caption to each one if you can (what it was, where, when). Up to 10.</span>
+          <label class="ix-drop" data-kind="work">
+            <input type="file" multiple accept="image/*" data-kind="work">
+            <b>Add photos of your work</b><small>or drag them here</small>
           </label>
           <button type="button" class="ix-add ix-folderbtn" id="ixFolderBtn">Choose a whole folder</button>
-          <input type="file" id="ixFolder" webkitdirectory multiple hidden data-kind="photo">
-          <div class="ix-thumbs" id="ixPhotoThumbs"></div>
+          <input type="file" id="ixFolder" webkitdirectory multiple hidden data-kind="work">
+          <div class="ix-thumbs" data-thumbs="work"></div>
         </div>
+
+        <div class="ix-field">
+          <span class="ix-legend">Inspiration <span class="ix-opt">(won't go on your site)</span></span>
+          <span class="ix-hint">Screenshots of websites, brands, colors or styles you love. We only use these as a style guide. Up to 6.</span>
+          <label class="ix-drop ix-drop--inspo" data-kind="inspo">
+            <input type="file" multiple accept="image/*" data-kind="inspo">
+            <b>Add inspiration</b><small>or drag them here</small>
+          </label>
+          <div class="ix-thumbs" data-thumbs="inspo"></div>
+        </div>
+        <input type="hidden" name="Work photo captions" id="ixCaptionsOut">
 
         <div class="ix-meter" aria-live="polite"><div class="ix-meter-bar"><i id="ixMeterFill"></i></div><span id="ixMeterText">0 MB of 9 MB used</span></div>
         <p class="ix-err" id="ixFileErr"></p>
@@ -778,10 +803,13 @@
   }
 
   /* ---------- logo & photo uploads ---------- */
-  var BUDGET = 9 * 1024 * 1024, MAX_PHOTOS = 15;
-  var uploads = { logo: [], photo: [] };
+  var BUDGET = 9 * 1024 * 1024;
+  var MAX = { logo: 6, team: 10, work: 10, inspo: 6 };
+  var LABEL = { logo: 'Logo', team: 'Team photo', work: 'Work photo', inspo: 'Inspiration (not for site)' };
+  var uploads = { logo: [], team: [], work: [], inspo: [] };
+  function allUploads() { return uploads.logo.concat(uploads.team, uploads.work, uploads.inspo); }
   var fileErr = document.getElementById('ixFileErr');
-  function totalBytes() { return uploads.logo.concat(uploads.photo).reduce(function (t, u) { return t + (u.file ? u.file.size : 0); }, 0); }
+  function totalBytes() { return allUploads().reduce(function (t, u) { return t + (u.file ? u.file.size : 0); }, 0); }
   function mb(b) { return (b / 1048576).toFixed(1); }
   function updateMeter() {
     var t = totalBytes();
@@ -793,10 +821,10 @@
   function isRaster(f) { return /^image\/(jpeg|png|webp|heic|heif)$/i.test(f.type) || /\.(jpe?g|png|webp|heic|heif)$/i.test(f.name); }
   function shrink(file, kind) {
     // Photos: max 2000px JPEG. Logos: only resize big rasters, keep PNG for transparency.
-    var limit = kind === 'photo' ? 500 * 1024 : 1.5 * 1024 * 1024;
+    var limit = kind === 'logo' ? 1.5 * 1024 * 1024 : (kind === 'inspo' ? 250 * 1024 : 500 * 1024);
     if (!isRaster(file) || file.size <= limit || !window.createImageBitmap) return Promise.resolve(file);
     return createImageBitmap(file).then(function (bmp) {
-      var max = 2000, sc = Math.min(1, max / Math.max(bmp.width, bmp.height));
+      var max = kind === 'inspo' ? 1400 : 2000, sc = Math.min(1, max / Math.max(bmp.width, bmp.height));
       var c = document.createElement('canvas');
       c.width = Math.round(bmp.width * sc); c.height = Math.round(bmp.height * sc);
       c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
@@ -811,27 +839,33 @@
     }).catch(function () { return file; });
   }
   function renderThumbs(kind) {
-    var box = document.getElementById(kind === 'logo' ? 'ixLogoThumbs' : 'ixPhotoThumbs');
+    var box = form.querySelector('[data-thumbs="' + kind + '"]');
     box.innerHTML = '';
     uploads[kind].forEach(function (u, i) {
       var d = document.createElement('div');
-      d.className = 'ix-thumb' + (kind === 'photo' ? ' is-photo' : '') + (u.busy ? ' is-busy' : '');
+      d.className = 'ix-thumb' + (kind !== 'logo' ? ' is-photo' : '') + (u.busy ? ' is-busy' : '');
       var f = u.file || u.orig;
       if (u.url) { var im = document.createElement('img'); im.src = u.url; im.alt = f.name; d.appendChild(im); }
       else { var sp = document.createElement('span'); sp.textContent = f.name; d.appendChild(sp); }
       var x = document.createElement('button'); x.type = 'button'; x.className = 'ix-x'; x.setAttribute('aria-label', 'Remove ' + f.name); x.innerHTML = '&times;';
       x.addEventListener('click', function () { if (u.url) URL.revokeObjectURL(u.url); uploads[kind].splice(uploads[kind].indexOf(u), 1); renderThumbs(kind); updateMeter(); showFileErr(''); });
       d.appendChild(x);
-      box.appendChild(d);
+      if (kind === 'work') {
+        var w = document.createElement('div'); w.className = 'ix-thumbwrap';
+        var cap = document.createElement('input'); cap.type = 'text'; cap.placeholder = 'What is this?'; cap.value = u.caption || '';
+        cap.setAttribute('aria-label', 'Caption for ' + f.name);
+        cap.addEventListener('input', function () { u.caption = cap.value; });
+        w.appendChild(d); w.appendChild(cap); box.appendChild(w);
+      } else box.appendChild(d);
     });
   }
   function addFiles(list, kind) {
     showFileErr('');
     var files = Array.prototype.filter.call(list, function (f) { return f.size > 0 && f.name.charAt(0) !== '.'; });
-    if (kind === 'photo') files = files.filter(function (f) { return isRaster(f) || /^image\//.test(f.type); });
+    if (kind !== 'logo') files = files.filter(function (f) { return isRaster(f) || /^image\//.test(f.type); });
     var skipped = 0;
     files.forEach(function (f) {
-      if (kind === 'photo' && uploads.photo.length >= MAX_PHOTOS) { skipped++; return; }
+      if (uploads[kind].length >= MAX[kind]) { skipped++; return; }
       var u = { orig: f, file: null, busy: true, url: /^image\/(?!heic|heif)/i.test(f.type) && !/\.(ai|eps)$/i.test(f.name) ? URL.createObjectURL(f) : null };
       uploads[kind].push(u);
       shrink(f, kind).then(function (out) {
@@ -843,7 +877,7 @@
         renderThumbs(kind); updateMeter();
       });
     });
-    if (skipped) showFileErr('That\'s the ' + MAX_PHOTOS + '-photo limit. Paste a link below for the rest.');
+    if (skipped) showFileErr('That\'s the limit of ' + MAX[kind] + ' for this section. Paste a link below for the rest.');
     renderThumbs(kind);
   }
   form.querySelectorAll('input[type=file][data-kind]').forEach(function (inp) {
@@ -858,7 +892,7 @@
   function attachFiles() {
     form.querySelectorAll('input[data-attached]').forEach(function (el) { el.remove(); });
     if (!window.DataTransfer) return;
-    [['logo', 'Logo'], ['photo', 'Photo']].forEach(function (k) {
+    Object.keys(uploads).map(function (k) { return [k, LABEL[k]]; }).forEach(function (k) {
       uploads[k[0]].forEach(function (u, i) {
         if (!u.file) return;
         try {
@@ -874,6 +908,9 @@
 
   /* ---------- review ---------- */
   function syncHidden() {
+    document.getElementById('ixCaptionsOut').value = uploads.work.map(function (u, i) {
+      return u.file ? 'Work photo ' + (i + 1) + ': ' + ((u.caption || '').trim() || '(no caption)') : '';
+    }).filter(Boolean).join('\n');
     document.getElementById('ixServicesOut').value = svcData().map(function (s) { return s.n + ' | ' + (s.p || '?') + ' | ' + s.d; }).join('\n');
     var colors = swData();
     if (document.getElementById('ixBuildPalette').checked) colors.push('(build a palette for us)');
@@ -897,7 +934,7 @@
       });
     });
     var fileStep = flowSteps.indexOf(document.getElementById('ixLogoThumbs').closest('.ix-step'));
-    [['logo', 'Logo files'], ['photo', 'Photos']].forEach(function (k) {
+    [['logo', 'Logo files'], ['team', 'Photos of you & your team'], ['work', 'Photos of your work'], ['inspo', 'Inspiration (style only)']].forEach(function (k) {
       var ok = uploads[k[0]].filter(function (u) { return u.file; });
       if (!ok.length) return;
       var div = document.createElement('div');
@@ -966,7 +1003,7 @@
   }
   function submit() {
     syncHidden();
-    if (uploads.logo.concat(uploads.photo).some(function (u) { return u.busy; })) { showFileErr('Hang on, still shrinking photos...'); return; }
+    if (allUploads().some(function (u) { return u.busy; })) { showFileErr('Hang on, still shrinking photos...'); return; }
     attachFiles();
     nextBtn.disabled = true; nextBtn.textContent = totalBytes() > 0 ? 'Sending (uploading files)...' : 'Sending...';
     // Unnamed helper inputs (services rows, swatches) are not sent; hidden fields carry their values.
