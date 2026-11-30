@@ -29,9 +29,9 @@ jobs:
         env:
           # The site is served from https://<user>.github.io/<repo-name>/
           VITE_BASE: /${{ github.event.repository.name }}/
-          # Set these under Settings → Secrets and variables → Actions (as variables or secrets).
-          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY || secrets.VITE_SUPABASE_ANON_KEY }}
+          # Repo variables/secrets override these defaults. The anon key is public by design; RLS protects the data.
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || secrets.VITE_SUPABASE_URL || 'https://pvgvmkdcazshhjdsfgrh.supabase.co' }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY || secrets.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB2Z3Zta2RjYXpzaGhqZHNmZ3JoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ3MjA2MjUsImV4cCI6MjExMDI5NjYyNX0.tdx_jcOBFGWkoFsbXcKhlMXy-dAl4gtXjW70sVX7TKM' }}
       # Any unknown path falls back to the app (we use hash routing, so this is just a safety net).
       - run: cp dist/index.html dist/404.html
       - uses: actions/upload-pages-artifact@v3

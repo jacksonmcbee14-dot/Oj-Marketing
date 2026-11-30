@@ -30,7 +30,7 @@ Vite + React + TypeScript + Tailwind, Supabase (auth, Postgres, Realtime), hoste
 
 ### 2. GitHub
 1. github.com → **New repository** → name it `together` → Public → **Create** (no README).
-2. Repo → **Settings → Secrets and variables → Actions → Variables tab → New repository variable**:
+2. (Optional: the workflow already defaults to the current project.) Repo → **Settings → Secrets and variables → Actions → Variables tab → New repository variable**:
    - `VITE_SUPABASE_URL` = the Project URL
    - `VITE_SUPABASE_ANON_KEY` = the anon public key
    (Secrets work too. The anon key is designed to be public, and RLS protects the data.)
