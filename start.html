@@ -59,6 +59,8 @@
     .ix .is-invalid { box-shadow: 0 0 0 4px rgba(255,63,200,.35) !important; }
     .ix-err { display: none; color: #B0127E; font-weight: 700; font-size: .9rem; margin: 6px 0 0; }
     .ix-err.is-on { display: block; }
+    .ix-senderr { margin-top: 18px; padding: 14px 16px; border: 2px solid #B0127E; border-radius: 14px; background: #FFF0F7; }
+    .ix-senderr p { margin: 0 0 8px; }
     .ix-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 
     /* chips (checkbox/radio pills) */
@@ -218,6 +220,7 @@
       <input type="hidden" name="_template" value="table">
       <input type="hidden" name="_captcha" value="false">
       <input type="hidden" name="_next" value="https://theojmedia.com/start.html?done=1">
+      <input type="hidden" name="_cc" value="jacksonmcbee14@gmail.com">
       <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
 
       <!-- 0 WELCOME -->
@@ -653,6 +656,11 @@
         <h2 class="ix-q">Look good?</h2>
         <p class="ix-sub">Here's everything you told us. Tap "edit" to change anything, then send it our way.</p>
         <div class="ix-review"><dl id="ixReview"></dl></div>
+        <div class="ix-senderr" id="ixSendErr" hidden>
+          <p><b>Hmm, that didn't send.</b> Nothing is lost: your answers are still saved on this device. Check your connection and tap "Send it our way" again.</p>
+          <p>Still stuck? Tap below to copy your answers, then paste them in an email to <a href="mailto:ojmarketingoffice@gmail.com">ojmarketingoffice@gmail.com</a>.</p>
+          <button type="button" class="ix-add" id="ixCopyAns">Copy my answers</button> <span class="ix-hint" id="ixCopyMsg" style="display:inline"></span>
+        </div>
       </section>
 
       <!-- DONE (shown after FormSubmit redirects back with ?done=1) -->
@@ -660,6 +668,7 @@
         <span class="ix-cheer">Sent!</span>
         <h1 class="ix-big">Thank you. Let's make something great.</h1>
         <p class="ix-sub" style="font-size:1.1rem">We've got your answers. Jackson or Olivia will read through everything and reach out within one business day to talk through anything we need.</p>
+        <p class="ix-sub" id="ixFilesNote" hidden style="font-weight:700">Heads up: your answers arrived, but some of your photos didn't upload. No need to redo anything. We'll reply by email so you can send them over, or paste a Google Drive / Dropbox link when we do.</p>
         <p><a class="btn" href="./">Back to OJ Marketing</a></p>
       </section>
 
@@ -1017,13 +1026,100 @@
     var j = cur - 1; while (j > 0 && !inFlow(flowSteps[j])) j--;
     go(Math.max(0, j), true);
   }
+  /* ---------- send (AJAX, so we only say "sent" when FormSubmit confirms it) ---------- */
+  var ENDPOINT = 'https://formsubmit.co/ajax/ojmarketingoffice@gmail.com';
+  var FILE_BATCH = 3 * 1024 * 1024;
+  function post(fd) {
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 60000) : null;
+    return fetch(ENDPOINT, { method: 'POST', body: fd, headers: { 'Accept': 'application/json' }, signal: ctrl ? ctrl.signal : undefined })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return r.ok && (j.success === true || j.success === 'true'); }); })
+      .catch(function () { return false; })
+      .then(function (ok) { if (timer) clearTimeout(timer); return ok; });
+  }
+  function postRetry(build) { return post(build()).then(function (ok) { return ok ? ok : post(build()); }); }
+  function textData() {
+    form.querySelectorAll('input[data-attached]').forEach(function (el) { el.remove(); });
+    var fd = new FormData(form);
+    fd.delete('_next');
+    Array.from(fd.keys()).forEach(function (k) { if (fd.getAll(k).some(function (v) { return typeof v !== 'string'; })) fd.delete(k); });
+    var n = allUploads().filter(function (u) { return u.file; }).length;
+    if (n) fd.append('Files', n + ' file(s) coming in separate "Files for" email(s)');
+    return fd;
+  }
+  function fileBatches() {
+    var items = [];
+    Object.keys(uploads).forEach(function (k) {
+      uploads[k].forEach(function (u, i) { if (u.file) items.push({ name: LABEL[k] + ' ' + (i + 1), file: u.file }); });
+    });
+    var batches = [], curB = [], size = 0;
+    items.forEach(function (it) {
+      if (curB.length && size + it.file.size > FILE_BATCH) { batches.push(curB); curB = []; size = 0; }
+      curB.push(it); size += it.file.size;
+    });
+    if (curB.length) batches.push(curB);
+    return batches;
+  }
+  function plainAnswers() {
+    var out = [];
+    form.querySelectorAll('[name]').forEach(function (el) {
+      var n = el.name; if (n.charAt(0) === '_' || el.type === 'file' || out.some(function (o) { return o[0] === n; })) return;
+      var v = val(n); if (v) out.push([n, v]);
+    });
+    return out.map(function (o) { return o[0] + ': ' + o[1]; }).join('\n');
+  }
+  function sendFailed() {
+    nextBtn.disabled = false; nextBtn.textContent = 'Send it our way';
+    var box = document.getElementById('ixSendErr'); box.hidden = false;
+    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  document.getElementById('ixCopyAns').addEventListener('click', function () {
+    syncHidden();
+    var txt = plainAnswers(), msg = document.getElementById('ixCopyMsg');
+    var done = function () { msg.textContent = 'Copied. Paste it into an email to us.'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, function () { window.prompt('Copy your answers:', txt); });
+    else window.prompt('Copy your answers:', txt);
+  });
   function submit() {
     syncHidden();
     if (allUploads().some(function (u) { return u.busy; })) { showFileErr('Hang on, still shrinking photos...'); return; }
-    attachFiles();
-    nextBtn.disabled = true; nextBtn.textContent = totalBytes() > 0 ? 'Sending (uploading files)...' : 'Sending...';
-    // Unnamed helper inputs (services rows, swatches) are not sent; hidden fields carry their values.
-    form.submit();
+    if (!window.fetch || !window.FormData) { attachFiles(); form.submit(); return; }
+    document.getElementById('ixSendErr').hidden = true;
+    nextBtn.disabled = true; nextBtn.textContent = 'Sending...';
+    var biz = val('Business name') || 'new client';
+    // 1) answers first (small, so they arrive even if photos fail)
+    postRetry(textData).then(function (ok) {
+      if (!ok) { sendFailed(); return; }
+      store.clear();
+      // 2) photos in small batches, each its own email
+      var batches = fileBatches(), failed = 0, i = 0;
+      function nextBatch() {
+        if (i >= batches.length) { finish(); return; }
+        var b = batches[i++];
+        nextBtn.textContent = 'Uploading photos (' + i + ' of ' + batches.length + ')...';
+        postRetry(function () {
+          var fd = new FormData();
+          fd.append('_subject', 'Files for: ' + biz + ' (part ' + i + ' of ' + batches.length + ')');
+          fd.append('_template', 'table'); fd.append('_captcha', 'false');
+          fd.append('Business name', biz);
+          if (i === 1) fd.append('Work photo captions', document.getElementById('ixCaptionsOut').value || '(none)');
+          b.forEach(function (it) { fd.append(it.name, it.file, it.file.name); });
+          return fd;
+        }).then(function (ok2) { if (!ok2) failed += b.length; nextBatch(); });
+      }
+      function finish() {
+        if (failed) {
+          var fd = new FormData();
+          fd.append('_subject', 'PHOTOS FAILED for: ' + biz);
+          fd.append('_template', 'table'); fd.append('_captcha', 'false');
+          fd.append('Business name', biz);
+          fd.append('Problem', failed + ' file(s) did not upload. Their answers arrived. Ask them to email the photos or send a Drive link.');
+          post(fd);
+        }
+        showDone(!!failed);
+      }
+      nextBatch();
+    });
   }
   nextBtn.addEventListener('click', next);
   backBtn.addEventListener('click', prev);
@@ -1062,8 +1158,10 @@
   }
 
   /* ---------- start ---------- */
-  if (/[?&]done=1/.test(location.search)) {
+  function showDone(filesFailed) {
     store.clear();
+    window.scrollTo(0, 0);
+    if (filesFailed) document.getElementById('ixFilesNote').hidden = false;
     steps.forEach(function (s) { s.classList.remove('is-active'); });
     doneStep.classList.add('is-active');
     nav.style.display = 'none';
@@ -1072,8 +1170,8 @@
     document.getElementById('ixNote').textContent = 'Full cup!';
     Array.prototype.forEach.call(chapEl.children, function (li) { li.className = 'is-done'; });
     confetti();
-    return;
   }
+  if (/[?&]done=1/.test(location.search)) { showDone(false); return; }
   addSvc(); addSvc();
   defaults.forEach(addSw);
   var startAt = restore();
